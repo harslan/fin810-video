@@ -1,0 +1,36 @@
+FIN 810 Video - Music Instructions
+===================================
+
+To add background music to the video:
+
+1. Place your music file in this folder (public/)
+2. Rename it to: music.mp3
+3. The video will automatically include it with:
+   - Fade in over first 2 seconds
+   - Fade out over last 3 seconds
+   - Dynamic volume that builds through Scene 5, then resolves
+
+Recommended Music Style:
+------------------------
+- Ambient electronic (Hans Zimmer "Interstellar" but minimal)
+- Lo-fi cinematic (soft piano + subtle synth pads)
+- Corporate premium (Bloomberg Terminal ad style)
+
+The track should be at least 90 seconds long.
+
+Royalty-Free Sources:
+---------------------
+- Artlist (artlist.io)
+- Epidemic Sound (epidemicsound.com)
+- Pixabay Audio (pixabay.com/music)
+
+Configuration:
+--------------
+Edit src/utils/audio.ts to adjust:
+- volume: Overall volume (0-1)
+- fadeInFrames: Fade in duration
+- fadeOutFrames: Fade out duration
+- startFrom: Skip intro of the track (in seconds)
+
+After adding music, preview with: npm run dev
+Then render with: npx remotion render FIN810-Promo --codec h264 out/fin810-promo.mp4
