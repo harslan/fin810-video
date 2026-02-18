@@ -1,18 +1,18 @@
 // src/scenes/Scene1_ColdOpen.tsx
 // Cold Open: The Problem (frames 0–450, 15 seconds)
-// Typewriter effect + AI response with error reveals
+// Instant display + dramatic error reveals - no typewriter
 
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing } from 'remotion';
 import { theme } from '../styles/theme';
 import { ibmPlex, playfair, crimson } from '../utils/fonts';
-import { typewriter, fadeIn, slideUp, fadeOut } from '../utils/animations';
+import { fadeIn, slideUp, fadeOut } from '../utils/animations';
 
-// Error data with reveal timing
+// Error data with faster reveal timing
 const errors = [
-  { text: '$19.8 billion', revealAt: 180 },
-  { text: '92.4x P/E', revealAt: 210 },
-  { text: 'Founded in 1999', revealAt: 240 },
+  { text: '$19.8 billion', revealAt: 120 },
+  { text: '92.4x P/E', revealAt: 150 },
+  { text: 'Founded in 1999', revealAt: 180 },
 ];
 
 // Component to render text with error highlighting
@@ -29,21 +29,21 @@ const ErrorHighlight: React.FC<{
   const timeSinceReveal = frame - errorFrame;
   const isRevealed = timeSinceReveal > 0;
 
-  // Shake animation with exponential decay for smooth ending
-  const shakeX = isRevealed && timeSinceReveal < 25
-    ? Math.sin(timeSinceReveal * 1.8) * 5 * Math.pow(1 - timeSinceReveal / 25, 2)
+  // Shake animation with exponential decay
+  const shakeX = isRevealed && timeSinceReveal < 20
+    ? Math.sin(timeSinceReveal * 2) * 6 * Math.pow(1 - timeSinceReveal / 20, 2)
     : 0;
 
   // Red pulse animation
   const pulseOpacity = isRevealed
-    ? interpolate(timeSinceReveal, [0, 10, 20], [0, 1, 0.8], {
+    ? interpolate(timeSinceReveal, [0, 8, 15], [0, 1, 0.8], {
         extrapolateRight: 'clamp',
       })
     : 0;
 
-  // Strikethrough animation with easing for smooth draw
+  // Strikethrough animation
   const strikeWidth = isRevealed
-    ? interpolate(timeSinceReveal, [5, 25], [0, 100], {
+    ? interpolate(timeSinceReveal, [3, 18], [0, 100], {
         extrapolateLeft: 'clamp',
         extrapolateRight: 'clamp',
         easing: Easing.out(Easing.cubic),
@@ -67,7 +67,7 @@ const ErrorHighlight: React.FC<{
           position: 'absolute',
           inset: '-4px -8px',
           background: theme.status.red,
-          opacity: pulseOpacity * 0.15,
+          opacity: pulseOpacity * 0.2,
           borderRadius: 4,
           zIndex: -1,
         }}
@@ -90,14 +90,10 @@ const ErrorHighlight: React.FC<{
 
 export const Scene1_ColdOpen: React.FC = () => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
   const prompt = 'Analyze StreamFlow Media as a potential investment...';
-  const promptText = typewriter(prompt, frame, 1.2, 15);
-  const promptComplete = promptText.length >= prompt.length;
 
-  // AI response appears after prompt completes (around frame 60)
-  const responseStartFrame = 70;
   const responseText = `StreamFlow Media presents a compelling investment opportunity in the digital streaming sector.
 
 The company has achieved a market capitalization of $19.8 billion, reflecting strong investor confidence in its growth trajectory. With a current P/E ratio of 92.4x P/E, the valuation suggests high expectations for future earnings expansion.
@@ -108,20 +104,39 @@ Revenue growth has averaged 34% annually over the past three years, outpacing in
 
 Based on comparable company analysis and DCF modeling, the implied upside is approximately 28% over the next 12 months.`;
 
-  // Typewriter effect for AI response
-  const responseVisible = frame >= responseStartFrame;
-  const responseChars = responseVisible
-    ? typewriter(responseText, frame, 2.5, responseStartFrame)
-    : '';
+  // Card entrance animation
+  const cardEntrance = spring({
+    frame: frame - 10,
+    fps,
+    config: { damping: 14, mass: 0.6 },
+  });
 
-  // Scene fade out - extended for smoother transition
+  // Content fade in (quick)
+  const contentOpacity = interpolate(frame, [20, 45], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  // Scene fade out
   const sceneFadeOut = fadeOut(frame, durationInFrames, 30);
+
+  // "Scanning complete" indicator
+  const scanComplete = frame >= 60;
+  const scanOpacity = scanComplete
+    ? interpolate(frame - 60, [0, 15], [0, 1], { extrapolateRight: 'clamp' })
+    : 0;
+
+  // Warning pulse when errors start
+  const warningActive = frame >= 110;
+  const warningPulse = warningActive
+    ? interpolate(Math.sin((frame - 110) * 0.15), [-1, 1], [0.5, 1])
+    : 0;
 
   return (
     <AbsoluteFill
       style={{
         backgroundColor: theme.bg.deep,
-        padding: '100px 140px',
+        padding: '80px 120px',
         opacity: sceneFadeOut,
       }}
     >
@@ -147,66 +162,93 @@ Based on comparable company analysis and DCF modeling, the implied upside is app
           background: theme.bg.card,
           border: `1px solid ${theme.border.subtle}`,
           borderRadius: 12,
-          padding: '32px 40px',
-          maxHeight: '80%',
+          padding: '28px 36px',
+          maxHeight: '75%',
           overflow: 'hidden',
+          opacity: cardEntrance,
+          transform: `translateY(${(1 - cardEntrance) * 20}px)`,
         }}
       >
-        {/* Prompt line */}
+        {/* Header bar */}
         <div
           style={{
-            fontFamily: ibmPlex,
-            fontSize: 24,
-            color: theme.accent.gold,
-            marginBottom: 32,
-            opacity: fadeIn(frame, 0),
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 24,
+            paddingBottom: 16,
+            borderBottom: `1px solid ${theme.border.subtle}`,
           }}
         >
-          <span style={{ color: theme.text.muted }}>{'> '}</span>
-          <span style={{ color: theme.accent.gold }}>"{promptText}"</span>
-          {frame % 30 < 15 && !promptComplete && (
-            <span style={{ color: theme.accent.gold, marginLeft: 2 }}>▊</span>
-          )}
-        </div>
-
-        {/* AI response */}
-        {responseVisible && (
+          {/* Prompt */}
           <div
             style={{
-              fontFamily: crimson,
-              fontSize: 20,
-              color: theme.text.secondary,
-              lineHeight: 1.8,
-              opacity: fadeIn(frame, responseStartFrame),
-              whiteSpace: 'pre-wrap',
+              fontFamily: ibmPlex,
+              fontSize: 18,
+              color: theme.accent.gold,
+              opacity: contentOpacity,
             }}
           >
-            {/* Render response with error highlighting */}
-            {renderResponseWithErrors(responseChars, errors, frame)}
-            {/* Blinking cursor while typing */}
-            {responseChars.length < responseText.length && frame % 30 < 15 && (
-              <span style={{ color: theme.text.muted }}>▊</span>
-            )}
+            <span style={{ color: theme.text.muted }}>{'> '}</span>
+            "{prompt}"
           </div>
-        )}
+
+          {/* Status indicator */}
+          <div
+            style={{
+              fontFamily: ibmPlex,
+              fontSize: 11,
+              letterSpacing: 1,
+              color: warningActive ? theme.status.red : theme.status.green,
+              opacity: scanOpacity * warningPulse || scanOpacity,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: warningActive ? theme.status.red : theme.status.green,
+              }}
+            />
+            {warningActive ? 'ERRORS DETECTED' : 'ANALYSIS COMPLETE'}
+          </div>
+        </div>
+
+        {/* AI response - displayed instantly */}
+        <div
+          style={{
+            fontFamily: crimson,
+            fontSize: 18,
+            color: theme.text.secondary,
+            lineHeight: 1.7,
+            opacity: contentOpacity,
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {renderResponseWithErrors(responseText, errors, frame)}
+        </div>
       </div>
 
-      {/* Final statement - single punch */}
-      {frame >= 300 && (
+      {/* Final statement */}
+      {frame >= 260 && (
         <div
           style={{
             position: 'absolute',
-            bottom: 100,
+            bottom: 80,
             left: 0,
             right: 0,
             textAlign: 'center',
-            ...slideUp(frame, 300),
+            ...slideUp(frame, 260),
           }}
         >
           <div
             style={{
               fontFamily: playfair,
-              fontSize: 52,
+              fontSize: 56,
               color: theme.text.primary,
               fontWeight: 700,
             }}
@@ -230,7 +272,6 @@ function renderResponseWithErrors(
   let keyIndex = 0;
 
   while (remainingText.length > 0) {
-    // Find the earliest error in the remaining text
     let earliestError: { text: string; revealAt: number; index: number } | null = null;
 
     for (const error of errors) {
@@ -241,14 +282,12 @@ function renderResponseWithErrors(
     }
 
     if (earliestError) {
-      // Add text before the error
       if (earliestError.index > 0) {
         result.push(
           <span key={keyIndex++}>{remainingText.slice(0, earliestError.index)}</span>
         );
       }
 
-      // Add the error highlight
       result.push(
         <ErrorHighlight
           key={keyIndex++}
@@ -259,10 +298,8 @@ function renderResponseWithErrors(
         />
       );
 
-      // Continue with remaining text
       remainingText = remainingText.slice(earliestError.index + earliestError.text.length);
     } else {
-      // No more errors, add remaining text
       result.push(<span key={keyIndex++}>{remainingText}</span>);
       break;
     }
