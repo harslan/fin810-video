@@ -45,28 +45,35 @@ const StatCard: React.FC<{
   fps: number;
   index: number;
 }> = ({ stat, frame, fps, index }) => {
+  // Unified spring config for cohesive feel
+  const springConfig = { damping: 14, mass: 0.6 };
+
   // Card entrance animation
   const entrance = spring({
     frame: frame - stat.delay,
     fps,
-    config: { damping: 12, mass: 0.5 },
+    config: springConfig,
   });
 
-  // Number count-up animation (starts slightly after card appears)
+  // Number count-up animation (overlaps with card entrance for smooth flow)
   const countProgress = spring({
-    frame: frame - stat.delay - 15,
+    frame: frame - stat.delay - 8,
     fps,
-    config: { damping: 18, mass: 0.8 },
+    config: springConfig,
   });
   const countValue = Math.round(countProgress * stat.number);
 
-  // Subtle glow pulse for highlighted stats
+  // Subtle glow pulse for highlighted stats with smooth fade-in
+  const glowFadeIn = interpolate(frame - stat.delay - 30, [0, 40], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
   const glowPulse = stat.highlight
     ? interpolate(
         Math.sin((frame - stat.delay) * 0.08),
         [-1, 1],
         [0.1, 0.25]
-      ) * Math.min(1, (frame - stat.delay - 30) / 30)
+      ) * glowFadeIn
     : 0;
 
   return (

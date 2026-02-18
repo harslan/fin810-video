@@ -3,7 +3,7 @@
 // Split screen showing AI as crutch vs AI as tool
 
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing } from 'remotion';
 import { theme } from '../styles/theme';
 import { playfair, crimson, ibmPlex } from '../utils/fonts';
 import { fadeIn, fadeOut } from '../utils/animations';
@@ -133,18 +133,21 @@ const Outcome: React.FC<{
     config: { damping: 8, mass: 0.4 },
   });
 
-  // Shake for failure
-  const shake = !isSuccess && timeSinceReveal < 25
-    ? Math.sin(timeSinceReveal * 1.8) * 6 * (1 - timeSinceReveal / 25)
+  // Shake for failure with exponential decay for smooth ending
+  const shake = !isSuccess && timeSinceReveal < 30
+    ? Math.sin(timeSinceReveal * 1.6) * 7 * Math.pow(1 - timeSinceReveal / 30, 1.5)
     : 0;
 
-  // Glow pulse for success
+  // Glow pulse for success with smooth fade-in
+  const glowFadeIn = interpolate(timeSinceReveal, [0, 25], [0, 1], {
+    extrapolateRight: 'clamp',
+  });
   const glowIntensity = isSuccess
     ? interpolate(
         Math.sin(timeSinceReveal * 0.15),
         [-1, 1],
         [0.3, 0.6]
-      ) * Math.min(1, timeSinceReveal / 20)
+      ) * glowFadeIn
     : 0;
 
   return (
@@ -191,13 +194,14 @@ export const Scene4_TwoPaths: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  // Split reveal animation from center
-  const splitReveal = interpolate(frame, [0, 30], [0, 1], {
+  // Split reveal animation from center with smooth easing
+  const splitReveal = interpolate(frame, [0, 35], [0, 1], {
     extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
   });
 
-  // Scene fade out
-  const sceneFadeOut = fadeOut(frame, durationInFrames, 20);
+  // Scene fade out - extended for smoother transition
+  const sceneFadeOut = fadeOut(frame, durationInFrames, 30);
 
   return (
     <AbsoluteFill style={{ backgroundColor: theme.bg.deep, opacity: sceneFadeOut }}>

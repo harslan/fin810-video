@@ -3,7 +3,7 @@
 // MIT study visualization with neural network animation
 
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing } from 'remotion';
 import { theme } from '../styles/theme';
 import { ibmPlex, crimson, playfair } from '../utils/fonts';
 import { fadeIn, slideUp, slideFromLeft, fadeOut } from '../utils/animations';
@@ -74,9 +74,10 @@ const NeuralNetwork: React.FC<{ frame: number }> = ({ frame }) => {
       {/* Connections */}
       {leftConnections.map((conn, i) => {
         const delay = i * 2;
-        const progress = interpolate(frame - delay, [0, 40], [0, 1], {
+        const progress = interpolate(frame - delay, [0, 45], [0, 1], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
+          easing: Easing.out(Easing.cubic),
         });
         const opacity = progress * 0.7;
         const node1 = leftNodes[conn.from];

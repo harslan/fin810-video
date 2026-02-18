@@ -192,8 +192,8 @@ export const Scene5_AIChemist: React.FC = () => {
 
   const lineHeight = lineProgress * 340;
 
-  // Scene fade out
-  const sceneFadeOut = fadeOut(frame, durationInFrames, 20);
+  // Scene fade out - extended for smoother transition
+  const sceneFadeOut = fadeOut(frame, durationInFrames, 30);
 
   // Quote underline animation
   const underlineWidth = frame >= 280

@@ -3,7 +3,7 @@
 // Typewriter effect + AI response with error reveals
 
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing } from 'remotion';
 import { theme } from '../styles/theme';
 import { ibmPlex, playfair, crimson } from '../utils/fonts';
 import { typewriter, fadeIn, slideUp, fadeOut } from '../utils/animations';
@@ -29,9 +29,9 @@ const ErrorHighlight: React.FC<{
   const timeSinceReveal = frame - errorFrame;
   const isRevealed = timeSinceReveal > 0;
 
-  // Shake animation
-  const shakeX = isRevealed && timeSinceReveal < 20
-    ? Math.sin(timeSinceReveal * 2) * 4 * (1 - timeSinceReveal / 20)
+  // Shake animation with exponential decay for smooth ending
+  const shakeX = isRevealed && timeSinceReveal < 25
+    ? Math.sin(timeSinceReveal * 1.8) * 5 * Math.pow(1 - timeSinceReveal / 25, 2)
     : 0;
 
   // Red pulse animation
@@ -41,11 +41,12 @@ const ErrorHighlight: React.FC<{
       })
     : 0;
 
-  // Strikethrough animation
+  // Strikethrough animation with easing for smooth draw
   const strikeWidth = isRevealed
-    ? interpolate(timeSinceReveal, [5, 20], [0, 100], {
+    ? interpolate(timeSinceReveal, [5, 25], [0, 100], {
         extrapolateLeft: 'clamp',
         extrapolateRight: 'clamp',
+        easing: Easing.out(Easing.cubic),
       })
     : 0;
 
@@ -113,8 +114,8 @@ Based on comparable company analysis and DCF modeling, the implied upside is app
     ? typewriter(responseText, frame, 2.5, responseStartFrame)
     : '';
 
-  // Scene fade out
-  const sceneFadeOut = fadeOut(frame, durationInFrames, 20);
+  // Scene fade out - extended for smoother transition
+  const sceneFadeOut = fadeOut(frame, durationInFrames, 30);
 
   return (
     <AbsoluteFill

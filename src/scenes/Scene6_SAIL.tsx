@@ -84,7 +84,8 @@ const SAILCard: React.FC<{
 
   const x = card.enterFrom.x * (1 - entrance);
   const y = card.enterFrom.y * (1 - entrance);
-  const rotate = (1 - entrance) * (index % 2 === 0 ? -5 : 5);
+  // Exponential easing for natural rotation deceleration
+  const rotate = Math.pow(1 - entrance, 1.3) * (index % 2 === 0 ? -6 : 6);
 
   return (
     <div
@@ -208,8 +209,8 @@ export const Scene6_SAIL: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  // Scene fade out
-  const sceneFadeOut = fadeOut(frame, durationInFrames, 20);
+  // Scene fade out - extended for smoother transition
+  const sceneFadeOut = fadeOut(frame, durationInFrames, 30);
 
   // SAIL letters animation for header
   const sailLetters = ['S', 'A', 'I', 'L'];

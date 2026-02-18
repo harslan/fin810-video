@@ -12,25 +12,28 @@ export const Scene7_CTA: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
+  // Unified spring config for cohesive feel
+  const springConfig = { damping: 14, mass: 0.55 };
+
   // Course identifier animation
   const courseEntrance = spring({
     frame: frame - 10,
     fps,
-    config: { damping: 15, mass: 0.6 },
+    config: springConfig,
   });
 
   // Main tagline animation
   const taglineEntrance = spring({
     frame: frame - 50,
     fps,
-    config: { damping: 14, mass: 0.5 },
+    config: springConfig,
   });
 
   // Institution line animation
   const institutionEntrance = spring({
     frame: frame - 100,
     fps,
-    config: { damping: 15, mass: 0.6 },
+    config: springConfig,
   });
 
   // Gold line drawing animation
