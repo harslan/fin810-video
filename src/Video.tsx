@@ -3,7 +3,7 @@
 
 import { Sequence, AbsoluteFill, Audio, useCurrentFrame, useVideoConfig, interpolate, staticFile } from 'remotion';
 import { Scene1_ColdOpen } from './scenes/Scene1_ColdOpen';
-import { Scene2_CognitiveDebt } from './scenes/Scene2_CognitiveDebt';
+import { Scene2_ThreeDebts } from './scenes/Scene2_ThreeDebts';
 import { Scene3_IndustryStats } from './scenes/Scene3_IndustryStats';
 import { Scene4_TwoPaths } from './scenes/Scene4_TwoPaths';
 import { Scene5_AIChemist } from './scenes/Scene5_AIChemist';
@@ -86,9 +86,9 @@ export const FIN810Video: React.FC = () => {
         <Scene1_ColdOpen />
       </Sequence>
 
-      {/* Scene 2: Cognitive Debt (0:15–0:30) */}
+      {/* Scene 2: The Three Debts (0:15–0:30) */}
       <Sequence from={450} durationInFrames={450}>
-        <Scene2_CognitiveDebt />
+        <Scene2_ThreeDebts />
       </Sequence>
 
       {/* Scene 3: Industry Stats (0:30–0:42) */}
