@@ -125,6 +125,22 @@ Based on comparable company analysis and DCF modeling, the implied upside is app
         opacity: sceneFadeOut,
       }}
     >
+      {/* Course identifier - top right */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 40,
+          right: 50,
+          fontFamily: ibmPlex,
+          fontSize: 12,
+          color: theme.accent.gold,
+          letterSpacing: 3,
+          opacity: fadeIn(frame, 0) * 0.7,
+        }}
+      >
+        FIN 810
+      </div>
+
       {/* Terminal-style container */}
       <div
         style={{
@@ -175,34 +191,8 @@ Based on comparable company analysis and DCF modeling, the implied upside is app
         )}
       </div>
 
-      {/* Error counter indicator */}
-      {frame >= 270 && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 40,
-            right: 60,
-            ...slideUp(frame, 270),
-          }}
-        >
-          <div
-            style={{
-              fontFamily: ibmPlex,
-              fontSize: 14,
-              color: theme.status.red,
-              background: theme.status.redDim,
-              padding: '8px 16px',
-              borderRadius: 6,
-              border: `1px solid ${theme.status.red}`,
-            }}
-          >
-            ⚠ {errors.filter(e => frame >= e.revealAt).length} errors detected
-          </div>
-        </div>
-      )}
-
-      {/* Final statement */}
-      {frame >= 340 && (
+      {/* Final statement - single punch */}
+      {frame >= 300 && (
         <div
           style={{
             position: 'absolute',
@@ -210,19 +200,19 @@ Based on comparable company analysis and DCF modeling, the implied upside is app
             left: 0,
             right: 0,
             textAlign: 'center',
-            ...slideUp(frame, 340),
+            ...slideUp(frame, 300),
           }}
         >
-          <span
+          <div
             style={{
               fontFamily: playfair,
-              fontSize: 40,
+              fontSize: 52,
               color: theme.text.primary,
               fontWeight: 700,
             }}
           >
-            10 errors. All plausible. None announced themselves.
-          </span>
+            You didn't catch it.
+          </div>
         </div>
       )}
     </AbsoluteFill>

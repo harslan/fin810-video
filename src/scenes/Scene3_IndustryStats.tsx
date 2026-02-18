@@ -1,181 +1,58 @@
 // src/scenes/Scene3_IndustryStats.tsx
-// The Gap: Industry Stats (frames 900–1260, 12 seconds)
-// Three stat cards with spring-animated counters
+// The Gap (frames 900–1260, 12 seconds)
+// Single powerful stat: 82% vs 3% - visual, not cards
 
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate, Easing } from 'remotion';
 import { theme } from '../styles/theme';
 import { playfair, crimson, ibmPlex } from '../utils/fonts';
-import { fadeIn, slideUp, fadeOut } from '../utils/animations';
-
-const stats = [
-  {
-    number: 82,
-    suffix: '%',
-    title: 'of CFA professionals',
-    description: 'say AI has impacted their role',
-    source: 'Kaplan Schweser Survey, 2024',
-    delay: 15,
-    highlight: true,
-  },
-  {
-    number: 96,
-    suffix: '%',
-    title: 'of finance graduates',
-    description: 'say upskilling is essential',
-    source: 'CFA Institute, 2025',
-    delay: 30,
-    highlight: false,
-  },
-  {
-    number: 3,
-    suffix: '%',
-    title: 'of investment professionals',
-    description: 'report actual AI/ML proficiency',
-    source: 'CFA Institute Career Report',
-    delay: 45,
-    highlight: true,
-  },
-];
-
-// Individual stat card component
-const StatCard: React.FC<{
-  stat: typeof stats[0];
-  frame: number;
-  fps: number;
-  index: number;
-}> = ({ stat, frame, fps, index }) => {
-  // Unified spring config for cohesive feel
-  const springConfig = { damping: 14, mass: 0.6 };
-
-  // Card entrance animation
-  const entrance = spring({
-    frame: frame - stat.delay,
-    fps,
-    config: springConfig,
-  });
-
-  // Number count-up animation (overlaps with card entrance for smooth flow)
-  const countProgress = spring({
-    frame: frame - stat.delay - 8,
-    fps,
-    config: springConfig,
-  });
-  const countValue = Math.round(countProgress * stat.number);
-
-  // Subtle glow pulse for highlighted stats with smooth fade-in
-  const glowFadeIn = interpolate(frame - stat.delay - 30, [0, 40], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const glowPulse = stat.highlight
-    ? interpolate(
-        Math.sin((frame - stat.delay) * 0.08),
-        [-1, 1],
-        [0.1, 0.25]
-      ) * glowFadeIn
-    : 0;
-
-  return (
-    <div
-      style={{
-        position: 'relative',
-        background: theme.bg.card,
-        border: `1px solid ${theme.border.subtle}`,
-        borderRadius: 20,
-        padding: '56px 40px',
-        textAlign: 'center',
-        width: 380,
-        opacity: entrance,
-        transform: `translateY(${(1 - entrance) * 60}px) scale(${0.85 + entrance * 0.15})`,
-      }}
-    >
-      {/* Glow effect behind card */}
-      {stat.highlight && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: -2,
-            background: `radial-gradient(ellipse at center, ${theme.accent.goldGlow} 0%, transparent 70%)`,
-            opacity: glowPulse,
-            borderRadius: 22,
-            zIndex: -1,
-          }}
-        />
-      )}
-
-      {/* Large number */}
-      <div
-        style={{
-          fontFamily: playfair,
-          fontSize: 120,
-          fontWeight: 800,
-          color: theme.accent.gold,
-          lineHeight: 1,
-          marginBottom: 20,
-          textShadow: stat.highlight ? `0 0 60px ${theme.accent.goldGlow}` : 'none',
-        }}
-      >
-        {countValue}
-        <span style={{ fontSize: 72 }}>{stat.suffix}</span>
-      </div>
-
-      {/* Title */}
-      <div
-        style={{
-          fontFamily: crimson,
-          fontSize: 20,
-          color: theme.text.muted,
-          marginBottom: 8,
-        }}
-      >
-        {stat.title}
-      </div>
-
-      {/* Description */}
-      <div
-        style={{
-          fontFamily: crimson,
-          fontSize: 24,
-          color: theme.text.secondary,
-          lineHeight: 1.4,
-          marginBottom: 24,
-        }}
-      >
-        {stat.description}
-      </div>
-
-      {/* Divider line */}
-      <div
-        style={{
-          width: 60,
-          height: 1,
-          background: theme.border.medium,
-          margin: '0 auto 16px',
-        }}
-      />
-
-      {/* Source */}
-      <div
-        style={{
-          fontFamily: ibmPlex,
-          fontSize: 12,
-          color: theme.text.muted,
-          letterSpacing: 0.5,
-        }}
-      >
-        {stat.source}
-      </div>
-    </div>
-  );
-};
+import { fadeIn, fadeOut } from '../utils/animations';
 
 export const Scene3_IndustryStats: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
   // Scene fade out
-  const sceneFadeOut = fadeOut(frame, durationInFrames, 20);
+  const sceneFadeOut = fadeOut(frame, durationInFrames, 30);
+
+  // Spring config
+  const springConfig = { damping: 14, mass: 0.6 };
+
+  // 82% counter animation
+  const count82Progress = spring({
+    frame: frame - 30,
+    fps,
+    config: springConfig,
+  });
+  const count82 = Math.round(count82Progress * 82);
+
+  // 3% counter animation (delayed)
+  const count3Progress = spring({
+    frame: frame - 120,
+    fps,
+    config: springConfig,
+  });
+  const count3 = Math.round(count3Progress * 3);
+
+  // Connecting line animation
+  const lineProgress = interpolate(frame, [90, 150], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
+  });
+
+  // "The gap" text reveal
+  const gapTextOpacity = fadeIn(frame, 180);
+  const gapTextY = interpolate(frame - 180, [0, 30], [30, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
+  });
+
+  // Glow intensity
+  const glowIntensity = frame > 200
+    ? interpolate(Math.sin((frame - 200) * 0.05), [-1, 1], [0.2, 0.5])
+    : 0;
 
   return (
     <AbsoluteFill
@@ -188,91 +65,153 @@ export const Scene3_IndustryStats: React.FC = () => {
         opacity: sceneFadeOut,
       }}
     >
-      {/* Section header */}
-      <div
-        style={{
-          marginBottom: 60,
-          opacity: fadeIn(frame, 0),
-        }}
-      >
-        <div
-          style={{
-            fontFamily: ibmPlex,
-            fontSize: 14,
-            color: theme.text.muted,
-            letterSpacing: 4,
-            textTransform: 'uppercase',
-          }}
-        >
-          The Industry Reality
-        </div>
-      </div>
-
-      {/* Stat cards */}
+      {/* Main stat container */}
       <div
         style={{
           display: 'flex',
-          gap: 40,
-          marginBottom: 80,
+          alignItems: 'center',
+          gap: 80,
         }}
       >
-        {stats.map((stat, i) => (
-          <StatCard
-            key={i}
-            stat={stat}
-            frame={frame}
-            fps={fps}
-            index={i}
-          />
-        ))}
-      </div>
-
-      {/* Closing statement */}
-      {frame >= 180 && (
+        {/* 82% */}
         <div
           style={{
             textAlign: 'center',
-            maxWidth: 1100,
-            ...slideUp(frame, 180),
+            opacity: count82Progress,
+            transform: `scale(${0.8 + count82Progress * 0.2})`,
           }}
         >
-          <span
+          <div
             style={{
               fontFamily: playfair,
-              fontSize: 36,
+              fontSize: 180,
+              fontWeight: 800,
               color: theme.text.primary,
-              fontWeight: 700,
-              lineHeight: 1.4,
+              lineHeight: 1,
             }}
           >
-            The gap between the{' '}
-            <span style={{ color: theme.accent.gold }}>82%</span>
-            {' '}and the{' '}
-            <span style={{ color: theme.accent.gold }}>3%</span>
-            {' '}—{' '}
-            <br />
-            that's where your career advantage lives.
-          </span>
+            {count82}
+            <span style={{ fontSize: 100 }}>%</span>
+          </div>
+          <div
+            style={{
+              fontFamily: crimson,
+              fontSize: 24,
+              color: theme.text.muted,
+              marginTop: 16,
+            }}
+          >
+            say AI impacts their role
+          </div>
         </div>
-      )}
 
-      {/* Decorative bottom line */}
-      {frame >= 220 && (
+        {/* Connecting element */}
         <div
           style={{
-            position: 'absolute',
-            bottom: 80,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: interpolate(frame - 220, [0, 30], [0, 200], {
-              extrapolateRight: 'clamp',
-            }),
-            height: 2,
-            background: `linear-gradient(90deg, transparent, ${theme.accent.gold}, transparent)`,
-            opacity: fadeIn(frame, 220),
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            opacity: lineProgress,
           }}
-        />
-      )}
+        >
+          <div
+            style={{
+              width: 120,
+              height: 2,
+              background: `linear-gradient(90deg, ${theme.text.muted}, ${theme.accent.gold})`,
+            }}
+          />
+          <div
+            style={{
+              fontFamily: ibmPlex,
+              fontSize: 14,
+              color: theme.text.muted,
+              marginTop: 12,
+              letterSpacing: 2,
+            }}
+          >
+            BUT ONLY
+          </div>
+        </div>
+
+        {/* 3% */}
+        <div
+          style={{
+            textAlign: 'center',
+            opacity: count3Progress,
+            transform: `scale(${0.8 + count3Progress * 0.2})`,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: playfair,
+              fontSize: 180,
+              fontWeight: 800,
+              color: theme.accent.gold,
+              lineHeight: 1,
+              textShadow: `0 0 80px rgba(212, 168, 83, ${glowIntensity})`,
+            }}
+          >
+            {count3}
+            <span style={{ fontSize: 100 }}>%</span>
+          </div>
+          <div
+            style={{
+              fontFamily: crimson,
+              fontSize: 24,
+              color: theme.text.muted,
+              marginTop: 16,
+            }}
+          >
+            have actual proficiency
+          </div>
+        </div>
+      </div>
+
+      {/* The gap statement */}
+      <div
+        style={{
+          marginTop: 80,
+          textAlign: 'center',
+          opacity: gapTextOpacity,
+          transform: `translateY(${gapTextY}px)`,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: playfair,
+            fontSize: 42,
+            color: theme.text.primary,
+            fontWeight: 700,
+          }}
+        >
+          That gap is your{' '}
+          <span
+            style={{
+              color: theme.accent.gold,
+              textShadow: `0 0 40px rgba(212, 168, 83, ${glowIntensity})`,
+            }}
+          >
+            opportunity
+          </span>
+          .
+        </span>
+      </div>
+
+      {/* Source citation - subtle */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 40,
+          fontFamily: ibmPlex,
+          fontSize: 11,
+          color: theme.text.muted,
+          opacity: fadeIn(frame, 220) * 0.5,
+          letterSpacing: 1,
+        }}
+      >
+        CFA Institute Career Report, 2025
+      </div>
     </AbsoluteFill>
   );
 };
